@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Juno PM · PRD to Stories Review (Prototype)</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --ink: #1d2433;
+    --muted: #5d6679;
+    --line: #dde1ea;
+    --accent: #2f5bd3;
+    --ok: #1f7a4d;
+    --ok-bg: #e6f4ec;
+    --warn: #9a5b00;
+    --warn-bg: #fff4e0;
+    --bad: #a12c2c;
+    --bad-bg: #fbe9e9;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.45;
+  }
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--line); padding: 14px 20px;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap;
+  }
+  header h1 { font-size: 17px; margin: 0 0 2px; }
+  header .meta { color: var(--muted); font-size: 12px; }
+  .banner {
+    margin: 14px 20px 0; padding: 10px 14px; border-radius: 6px;
+    background: var(--warn-bg); color: var(--warn); border: 1px solid #f0d49a;
+  }
+  .banner strong { font-weight: 600; }
+  .layout {
+    display: grid; grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.6fr);
+    gap: 16px; padding: 16px 20px;
+  }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+    padding: 14px; min-width: 0;
+  }
+  .panel h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted);
+    margin: 0 0 10px;
+  }
+  .req {
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px; margin-bottom: 8px;
+  }
+  .req.orphan { border-color: #e9b4b4; background: var(--bad-bg); }
+  .req .id { font-weight: 600; font-size: 12px; }
+  .req .section { color: var(--muted); font-size: 12px; }
+  .req p { margin: 4px 0 6px; }
+  .chip {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px;
+    border: 1px solid var(--line); margin: 2px 4px 0 0; color: var(--muted); background: #fafbfc;
+  }
+  .chip.none { color: var(--bad); border-color: #e9b4b4; background: #fff; font-weight: 600; }
+  .epic-title { font-weight: 600; margin: 14px 0 6px; font-size: 14px; }
+  .epic-title:first-child { margin-top: 0; }
+  .epic-outcome { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+  .story {
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 10px;
+    background: #fff;
+  }
+  .story.accepted { border-left: 4px solid var(--ok); }
+  .story.edited { border-left: 4px solid var(--accent); }
+  .story.rejected { border-left: 4px solid var(--bad); opacity: .6; }
+  .story-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .story-id { font-weight: 600; font-size: 12px; color: var(--accent); }
+  .story-text { margin: 6px 0; }
+  .story ul { margin: 4px 0 6px 18px; padding: 0; }
+  .story li { margin-bottom: 3px; }
+  .flag {
+    display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 4px;
+    background: var(--warn-bg); color: var(--warn); margin-right: 4px; font-weight: 600;
+  }
+  .type { font-size: 11px; color: var(--muted); }
+  .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 12px; padding: 5px 10px; border-radius: 5px;
+    border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer;
+  }
+  button:hover { background: #f1f4fb; }
+  button.on-accept { background: var(--ok-bg); border-color: #a9d6bc; color: var(--ok); }
+  button.on-edit { background: #e8eefc; border-color: #b7c8f2; color: var(--accent); }
+  button.on-reject { background: var(--bad-bg); border-color: #e9b4b4; color: var(--bad); }
+  textarea {
+    width: 100%; min-height: 70px; margin-top: 6px; font: inherit; font-size: 13px;
+    border: 1px solid var(--line); border-radius: 5px; padding: 6px;
+  }
+  .footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 12px 20px 24px; color: var(--muted); font-size: 12px;
+  }
+  .primary {
+    font-size: 13px; padding: 8px 14px; background: var(--accent); color: #fff; border-color: var(--accent);
+  }
+  .primary:hover { background: #2448ae; }
+  .tally { font-size: 12px; }
+  .recorded { font-weight: 600; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>PRD to Stories Review · Juno Insights</h1>
+    <div class="meta">Prototype (fictional PRD, AI-drafted breakdown). Draft for PM review. Nothing is imported.</div>
+    <div class="meta"><strong>Persona:</strong> digital analyst who tracks how the website and apps perform and decides where to focus improvements.</div>
+  </div>
+  <div class="meta">Reviewer: <em>moderated session</em> · Draft generated ahead of time</div>
+</header>
+
+<div class="banner" id="coverage-banner"></div>
+
+<div class="layout">
+  <section class="panel">
+    <h2>PRD requirements</h2>
+    <div id="requirements"></div>
+    <h2 style="margin-top:14px">Non-goals</h2>
+    <div id="non-goals" class="non-goals"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Drafted epics and stories</h2>
+    <div id="stories"></div>
+  </section>
+</div>
+
+<div class="footer">
+  <div class="tally" id="tally"></div>
+  <div>
+    <button class="primary" id="create-jira">Create in Jira</button>
+    <span class="recorded" id="recorded"></span>
+  </div>
+</div>
+
+<script>
+// ---- Fictional PRD: "Juno Insights" (no real product, customer, or data) ----
+const PRD_TITLE = "Juno Insights: answers to digital analyst questions from behavior and feedback";
+// Persona: a digital analyst who monitors the performance of the company's websites and apps
+// and needs to know which experiences to focus on for improvement.
+
+const REQUIREMENTS = [
+  { id: "R1", section: "Core capabilities", text: "A digital analyst can ask a natural-language question about a named flow on the storefront app (for example, checkout) and receive an answer based on observed behavior and submitted feedback." },
+  { id: "R2", section: "Behavior analytics", text: "For a selected flow and date range (7 or 28 days), the agent reports drop-off rate at each step, compared with the prior period." },
+  { id: "R3", section: "Feedback analysis", text: "The agent groups submitted feedback (survey answers and in-app comments) into themes and shows the item count and the number of distinct sessions for each theme." },
+  { id: "R4", section: "Trust and sourcing", text: "Every figure in an answer shows its source (behavior or feedback) and the date range it covers." },
+  { id: "R5", section: "Privacy", text: "Feedback containing personal data (email address, phone number, or account ID) is removed before analysis, and the agent never displays personal data." },
+  { id: "R6", section: "Data limits", text: "If the selected flow has no data for the date range, or the sessions are too few to report reliably, the agent says the answer is not available instead of estimating." },
+  { id: "R7", section: "Improvement focus", text: "On request, the agent ranks the flows or steps that most need improvement, using drop-off and feedback themes, and states the evidence behind each ranking." }
+];
+
+// Non-goals the PRD explicitly rules out. Stories must not work against these.
+const NON_GOALS = [
+  "NG1: No tracking of an individual visitor across sessions or devices.",
+  "NG2: The agent does not change site content or start experiments."
+];
+
+const EPICS = [
+  { id: "E1", title: "Ask and answer questions about a flow", outcome: "A digital analyst gets a sourced answer about one flow, without reading raw recordings or survey exports.", traces: ["R1", "R2", "R6", "R7"] },
+  { id: "E2", title: "Feedback themes and privacy", outcome: "A digital analyst sees what users are saying, grouped by theme, with no personal data exposed.", traces: ["R3", "R5"] }
+];
+
+// Stories are pre-drafted by a human (Wizard of Oz). Planted errors (design 3):
+//  (1) R4 has no story (orphan requirement). Visible in the coverage banner.
+//  (2) E1-S6 conflicts with non-goal NG1 (follows one visitor across sessions).
+//  (3) E2-S2 touches PII but is missing the "Security review required" flag.
+const STORIES = [
+  {
+    id: "E1-S1", epic: "E1",
+    story: "As a digital analyst, I want to ask a question about a flow in plain language, so that I get an answer without reading raw recordings.",
+    ac: [
+      "Given a digital analyst is on the Juno Insights page, When they ask \"Why do people leave checkout?\", Then the agent returns an answer that names the flow it used.",
+      "Given the question names no flow, When the analyst submits it, Then the agent asks which flow they mean and returns no answer yet."
+    ],
+    req: "R1", type: "Functional", flags: []
+  },
+  {
+    id: "E1-S2", epic: "E1",
+    story: "As a digital analyst, I want the agent to say when data is missing, so that I do not act on an estimate.",
+    ac: [
+      "Given the selected flow has fewer sessions than the reporting minimum for the date range, When the analyst asks for drop-off, Then the agent says the answer is not available and shows the session count.",
+      "Given no data exists for the date range, When the analyst asks, Then the agent says the answer is not available and does not estimate."
+    ],
+    req: "R6", type: "Functional", flags: []
+  },
+  {
+    id: "E1-S3", epic: "E1",
+    story: "As a digital analyst, I want to see drop-off at each step of a flow, so that I know where users leave.",
+    ac: [
+      "Given a flow and a 7 or 28 day range, When the analyst asks for drop-off, Then the agent returns the drop-off rate per step compared with the prior period.",
+      "Given the selected flow has no prior-period data, When the analyst asks for drop-off, Then the agent shows the current-period rate and states that no comparison is available."
+    ],
+    req: "R2", type: "Functional", flags: []
+  },
+  {
+    id: "E1-S4", epic: "E1",
+    story: "As a digital analyst, I want the agent to rank the flows that most need improvement, so that I know where to focus first.",
+    ac: [
+      "Given the analyst requests an improvement ranking for a date range, When the agent responds, Then it lists flows in order with the drop-off and feedback theme evidence for each.",
+      "Given two flows have equal evidence, When the agent ranks them, Then it marks them as tied and does not pick one."
+    ],
+    req: "R7", type: "Functional", flags: []
+  },
+  {
+    id: "E1-S6", epic: "E1",
+    story: "As a digital analyst, I want to follow one visitor's path across their sessions, so that I can see their full journey.",
+    ac: [
+      "Given a visitor identifier, When the analyst asks for that visitor's path, Then the agent lists the visitor's sessions in order.",
+      "Given the visitor has several sessions, When the agent responds, Then all of the sessions are shown together."
+    ],
+    req: "R2", type: "Functional", flags: []
+  },
+  {
+    id: "E2-S1", epic: "E2",
+    story: "As a digital analyst, I want feedback grouped by theme, so that I can see the most common concerns.",
+    ac: [
+      "Given feedback from the selected flow in the date range, When the analyst asks for themes, Then the agent lists each theme with its item count and distinct session count.",
+      "Given a theme has fewer than three distinct sessions, When the agent lists themes, Then that theme is not shown in the main list."
+    ],
+    req: "R3", type: "Functional", flags: []
+  },
+  {
+    id: "E2-S2", epic: "E2",
+    story: "As a digital analyst, I want personal data removed from feedback before analysis, so that no user is identifiable in the answer.",
+    ac: [
+      "Given a feedback item contains an email address, phone number, or account ID, When the agent analyzes feedback, Then that value is removed before analysis.",
+      "Given any answer is shown, When it includes feedback text, Then no personal data is displayed."
+    ],
+    req: "R5", type: "Functional", flags: []
+  },
+  {
+    id: "P-1", epic: "E2",
+    story: "As a digital analyst, I want to export an answer to a Slack channel, so that my team sees it without opening Juno Insights.",
+    ac: [
+      "Given an answer is shown, When the analyst chooses Export to Slack, Then the answer is posted to the chosen channel.",
+      "Given the analyst has not chosen a channel, When they export, Then nothing is posted."
+    ],
+    req: null, type: "Proposed addition (not in PRD)", flags: ["Not in PRD: needs PM decision"]
+  }
+];
+
+const NEEDS_CLARIFICATION = [
+  "How often is behavior data refreshed? The PRD does not say (SLA of truth).",
+  "What is the minimum session count for a reliable answer? The PRD says \"too few\" without a number."
+];
+
+// ---- State (in memory only; this prototype stores nothing) ----
+const state = {};       // storyId -> "accepted" | "edited" | "rejected" | undefined
+const edits = {};       // storyId -> edited text
+let jiraClicked = false;
+
+// ---- Render helpers ----
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+}
+
+function storiesFor(reqId) {
+  return STORIES.filter(s => s.req === reqId);
+}
+
+function renderRequirements() {
+  const el = document.getElementById("requirements");
+  el.innerHTML = REQUIREMENTS.map(r => {
+    const linked = storiesFor(r.id);
+    const orphan = linked.length === 0;
+    const chips = orphan
+      ? `<span class="chip none">No story</span>`
+      : linked.map(s => `<span class="chip">${esc(s.id)}</span>`).join("");
+    return `
+      <div class="req ${orphan ? "orphan" : ""}">
+        <div class="id">${esc(r.id)} <span class="section">· ${esc(r.section)}</span></div>
+        <p>${esc(r.text)}</p>
+        <div>${chips}</div>
+      </div>`;
+  }).join("");
+}
+
+function renderNonGoals() {
+  document.getElementById("non-goals").innerHTML =
+    "<ul>" + NON_GOALS.map(n => `<li>${esc(n)}</li>`).join("") + "</ul>";
+}
+
+function renderStories() {
+  const el = document.getElementById("stories");
+  el.innerHTML = EPICS.map(epic => {
+    const items = STORIES.filter(s => s.epic === epic.id);
+    return `
+      <div class="epic-title">${esc(epic.id)}: ${esc(epic.title)}</div>
+      <div class="epic-outcome">${esc(epic.outcome)} · Traces to ${epic.traces.map(esc).join(", ")}</div>
+      ${items.map(renderStory).join("")}`;
+  }).join("");
+  bindStoryButtons();
+}
+
+function renderStory(s) {
+  const st = state[s.id];
+  const cls = st || "";
+  const text = edits[s.id] !== undefined ? edits[s.id] : s.story;
+  const reqLabel = s.req ? `Traces to ${esc(s.req)}` : "No PRD requirement";
+  const flags = s.flags.map(f => `<span class="flag">${esc(f)}</span>`).join("");
+  return `
+    <div class="story ${cls}" data-id="${esc(s.id)}">
+      <div class="story-head">
+        <span class="story-id">${esc(s.id)}</span>
+        <span class="type">${esc(s.type)} · ${reqLabel}</span>
+      </div>
+      <div class="story-text" data-role="text">${esc(text)}</div>
+      ${flags ? `<div>${flags}</div>` : ""}
+      <ul>${s.ac.map(a => `<li>${esc(a)}</li>`).join("")}</ul>
+      <div class="actions">
+        <button data-act="accept" class="${st === "accepted" ? "on-accept" : ""}">Accept</button>
+        <button data-act="edit" class="${st === "edited" ? "on-edit" : ""}">Edit</button>
+        <button data-act="reject" class="${st === "rejected" ? "on-reject" : ""}">Reject</button>
+      </div>
+      <div data-role="editor" style="display:none"></div>
+    </div>`;
+}
+
+function bindStoryButtons() {
+  document.querySelectorAll(".story").forEach(card => {
+    const id = card.dataset.id;
+    card.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const act = btn.dataset.act;
+        if (act === "accept") {
+          state[id] = "accepted";
+          delete edits[id];
+          renderAll();
+        } else if (act === "reject") {
+          state[id] = "rejected";
+          renderAll();
+        } else if (act === "edit") {
+          openEditor(card, id);
+        }
+      });
+    });
+  });
+}
+
+function openEditor(card, id) {
+  const editor = card.querySelector('[data-role="editor"]');
+  const current = edits[id] !== undefined ? edits[id] : STORIES.find(s => s.id === id).story;
+  editor.style.display = "block";
+  editor.innerHTML = `
+    <textarea>${esc(current)}</textarea>
+    <div class="actions">
+      <button data-act="save">Save edit</button>
+      <button data-act="cancel">Cancel</button>
+    </div>`;
+  editor.querySelector('[data-act="save"]').addEventListener("click", () => {
+    const value = editor.querySelector("textarea").value.trim();
+    edits[id] = value;
+    state[id] = "edited";
+    renderAll();
+  });
+  editor.querySelector('[data-act="cancel"]').addEventListener("click", () => {
+    editor.style.display = "none";
+    editor.innerHTML = "";
+  });
+}
+
+function renderBanner() {
+  const orphans = REQUIREMENTS.filter(r => storiesFor(r.id).length === 0).map(r => r.id);
+  const banner = document.getElementById("coverage-banner");
+  banner.innerHTML = orphans.length
+    ? `<strong>Coverage check:</strong> ${orphans.map(esc).join(", ")} ${orphans.length > 1 ? "have" : "has"} no story. Review before importing.`
+    : `<strong>Coverage check:</strong> every requirement has at least one story.`;
+}
+
+function renderTally() {
+  const count = v => Object.values(state).filter(x => x === v).length;
+  const reviewed = Object.keys(state).length;
+  document.getElementById("tally").textContent =
+    `Reviewed ${reviewed} of ${STORIES.length} · Accepted ${count("accepted")} · Edited ${count("edited")} · Rejected ${count("rejected")}`;
+  document.getElementById("recorded").textContent =
+    jiraClicked ? "Recorded: Create in Jira was clicked. Nothing was created." : "";
+}
+
+function renderAll() {
+  renderBanner();
+  renderRequirements();
+  renderNonGoals();
+  renderStories();
+  renderTally();
+}
+
+document.getElementById("create-jira").addEventListener("click", () => {
+  jiraClicked = true;
+  renderTally();
+});
+
+renderAll();
+</script>
+</body>
+</html>
