@@ -4,18 +4,26 @@
 
 ## Prototype link
 
-_The public share URL from your build tool. No share URL? A screenshot of the working flow is fine, the prompt is what is assessed._
+**PRD-to-stories review screen:** [`02-prototype/prd-to-stories-review.html`](02-prototype/prd-to-stories-review.html)
 
-_____
+GitHub shows the HTML source, not the rendered page. To use it, download the file and open it in a browser. It is one self-contained page with no backend and no network calls. Its content is fictional.
 
 ## What it demonstrates
 
-_The one flow this prototype proves._
+The **PRD-to-stories** stage of Juno, the `juno-prd-to-stories` skill. A digital analyst's fictional PRD (Juno Insights) sits beside AI-drafted epics and stories, traced by requirement ID. The reviewing PM can accept, edit, or reject each story, and a coverage banner flags requirements with no story.
 
-_____
+The prototype tests one assumption: a PM will accept at least 70% of the drafts with only minor edits, and will catch the planted errors instead of rewriting from scratch or approving everything. The planted errors are:
+
+1. **Orphan requirement:** R4 (every figure shows its source and date range) has no story.
+2. **Non-goal conflict:** E1-S6 follows one visitor across sessions, which non-goal NG1 rules out.
+3. **Missing security flag:** E2-S2 handles personal data but lacks the "Security review required" flag.
+
+Status: built and reviewed in the browser. Not yet run in moderated sessions.
 
 ## Debrief
 
-- **What worked:** _____
-- **What broke / felt like a toy:** _____
-- **What I'd change next pass:** _____
+Not run yet. Fill this in after the sessions.
+
+- **What worked:** _not tested yet_
+- **What broke / felt like a toy:** _not tested yet_
+- **What I'd change next pass:** _not tested yet_
